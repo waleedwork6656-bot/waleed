@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educational Gateway | المنصة التعليمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'IBM+Plex+Sans+Arabic', sans-serif;
+            background-color: #f8fafc;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:active {
+            transform: scale(0.98);
+            filter: brightness(1.1);
+        }
+        .ai-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        }
+        .loading-dots:after {
+            content: '.';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+            80%, 100% { content: ''; }
+        }
+        .profile-img-container {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 6px solid white;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        .profile-img-small {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        .input-focus:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- App Container -->
+    <div id="app" class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden min-h-[650px] flex flex-col relative">
+        
+        <!-- Header (Visible only in Home/AI screens) -->
+        <header id="app-header" class="hidden p-6 text-center border-b border-gray-50 bg-white sticky top-0 z-10">
+            <div class="profile-img-small mb-2">
+                <img src="image_4eaaa9.jpg" alt="Teacher Photo" class="w-full h-full object-cover">
+            </div>
+            <h1 class="text-lg font-bold text-gray-800" id="teacher-title">منصة أ. وليد التعليمية</h1>
+            <p class="text-[10px] text-blue-500 font-medium" id="header-student-info"></p>
+        </header>
+
+        <!-- Dynamic Content Area -->
+        <main id="main-content" class="flex-grow flex flex-col p-6 overflow-y-auto">
+            <!-- Content injected via JS -->
+        </main>
+
+        <!-- Footer -->
+        <footer id="app-footer" class="p-4 text-center bg-gray-50/50 hidden">
+            <p class="text-[10px] text-gray-400 uppercase tracking-widest">Educational Gateway • Powered by Gemini AI</p>
+        </footer>
+    </div>
+
+    <script>
+        const apiKey = ""; // Provided at runtime
+        const CONFIG = {
+            TEACHER_NAME: "وليد",
+            WHATSAPP_NUMBER: "963985013780", // تم تحديث الرقم بناءً على طلبك
+            TELEGRAM_LINK: "https://t.me/your_private_channel",
+            VALID_CODES: ["STUDENT2024", "WALID99", "GEMINI"]
+        };
+
+        const state = {
+            student: JSON.parse(localStorage.getItem('edu_student_data')) || null
+        };
+
+        const main = document.getElementById('main-content');
+        const header = document.getElementById('app-header');
+        const footer = document.getElementById('app-footer');
+        const headerInfo = document.getElementById('header-student-info');
+
+        function init() {
+            if (!state.student) {
+                renderSplashScreen();
+            } else {
+                renderHome();
+            }
+        }
+
+        // --- 1. SPLASH SCREEN ---
+        function renderSplashScreen() {
+            header.classList.add('hidden');
+            footer.classList.add('hidden');
+            main.innerHTML = `
+                <div class="fade-in flex flex-col items-center justify-center h-full text-center space-y-10 mt-10">
+                    <div class="profile-img-container">
+                        <img src="image_4eaaa9.jpg" alt="Teacher Photo" class="w-full h-full object-cover">
+                    </div>
+                    <div class="space-y-4">
+                        <h2 class="text-3xl font-bold text-gray-900 leading-tight">أهلاً وسهلاً</h2>
+                        <p class="text-lg text-gray-600 font-medium">من فضلك أدخل بياناتك</p>
+                    </div>
+                    <div class="pt-8">
+                        <div class="flex items-center justify-center gap-2">
+                            <div class="w-2.5 h-2.5 bg-blue-600 rounded-full animate-bounce"></div>
+                            <div class="w-2.5 h-2.5 bg-blue-600 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                            <div class="w-2.5 h-2.5 bg-blue-600 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-blue-500 font-bold uppercase tracking-widest">منصة أ. ${CONFIG.TEACHER_NAME}</p>
+                </div>
+            `;
+
+            setTimeout(renderOnboarding, 3500);
+        }
+
+        // --- 2. ONBOARDING ---
+        function renderOnboarding() {
+            main.innerHTML = `
+                <div class="fade-in flex flex-col h-full">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">تسجيل جديد</h2>
+                        <p class="text-gray-500 text-sm">أهلاً بك في منصتنا التعليمية</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <input type="text" id="reg-name" placeholder="الاسم بالكامل" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none transition-all input-focus">
+                        <input type="tel" id="reg-phone" placeholder="رقم الهاتف" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none transition-all input-focus text-left" dir="ltr">
+                        <input type="text" id="reg-grade" placeholder="الصف الدراسي" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none transition-all input-focus">
+                        <input type="text" id="reg-city" placeholder="المحافظة" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none transition-all input-focus">
+                    </div>
+
+                    <button onclick="handleRegistration()" class="mt-auto w-full btn-primary text-white font-bold py-4 rounded-2xl shadow-lg mt-8 hover:shadow-blue-200 transition-all">
+                        دخول المنصة الآن
+                    </button>
+                </div>
+            `;
+        }
+
+        function handleRegistration() {
+            const name = document.getElementById('reg-name').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const grade = document.getElementById('reg-grade').value.trim();
+            const city = document.getElementById('reg-city').value.trim();
+            
+            if (!name || !phone || !grade || !city) return alert("يرجى التأكد من ملء جميع الحقول");
+            
+            state.student = { name, phone, grade, city };
+            localStorage.setItem('edu_student_data', JSON.stringify(state.student));
+            renderHome();
+        }
+
+        // --- 3. HOME SCREEN ---
+        function renderHome() {
+            header.classList.remove('hidden');
+            footer.classList.remove('hidden');
+            headerInfo.innerText = `${state.student.name} | ${state.student.grade}`;
+            
+            main.innerHTML = `
+                <div class="fade-in flex flex-col gap-4 h-full">
+                    <button onclick="renderCodeScreen()" class="w-full p-6 bg-white border border-gray-100 rounded-3xl shadow-sm hover:border-blue-200 flex items-center gap-4 text-right transition-all group">
+                        <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-all">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-800">الدروس والشروحات</p>
+                            <p class="text-xs text-gray-400">مشاهدة الفيديوهات والمحتوى</p>
+                        </div>
+                    </button>
+
+                    <button onclick="renderAIScreen()" class="w-full p-6 ai-gradient rounded-3xl shadow-lg flex items-center gap-4 text-right text-white transform hover:scale-[1.02] transition-all">
+                        <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                        </div>
+                        <div>
+                            <p class="font-bold">✨ المساعد الذكي (Gemini)</p>
+                            <p class="text-xs text-white/80">اسأل في أي جزء من المنهج</p>
+                        </div>
+                    </button>
+
+                    <button onclick="handleFollowUp()" class="w-full p-6 bg-white border border-gray-100 rounded-3xl shadow-sm hover:border-emerald-200 flex items-center gap-4 text-right transition-all group">
+                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-800">تواصل مع المعلم</p>
+                            <p class="text-xs text-gray-400">استفسارات ومتابعة واتساب</p>
+                        </div>
+                    </button>
+                </div>
+            `;
+        }
+
+        async function callGemini(prompt, systemPrompt = "") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (e) {
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                }
+            }
+            throw new Error("حدث خطأ في الاتصال بالذكاء الاصطناعي.");
+        }
+
+        function renderAIScreen() {
+            main.innerHTML = `
+                <div class="fade-in flex flex-col h-full overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <button onclick="renderHome()" class="p-2 text-gray-400 hover:text-gray-600 transition-colors"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg></button>
+                        <h2 class="font-bold text-gray-700">✨ المساعد الذكي</h2>
+                        <div class="w-10"></div>
+                    </div>
+                    <div id="chat-container" class="flex-grow overflow-y-auto space-y-4 mb-4 p-2 text-sm scroll-smooth">
+                        <div class="bg-blue-50 p-4 rounded-2xl text-blue-800 shadow-sm border border-blue-100">
+                            مرحباً ${state.student.name.split(' ')[0]}! أنا المساعد الذكي الخاص بمنصة أ. وليد. كيف أساعدك في منهج ${state.student.grade} اليوم؟
+                        </div>
+                    </div>
+                    <div class="mt-auto pt-2 border-t border-gray-100 flex gap-2">
+                        <input type="text" id="ai-input" placeholder="اكتب سؤالك هنا..." class="flex-grow p-4 bg-gray-50 rounded-2xl outline-none focus:ring-2 focus:ring-purple-400 transition-all shadow-inner">
+                        <button onclick="sendToAI()" class="ai-gradient text-white p-4 rounded-2xl shadow-lg active:scale-95 transition-all">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" /></svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('ai-input').focus();
+            document.getElementById('ai-input').addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') sendToAI();
+            });
+        }
+
+        async function sendToAI() {
+            const input = document.getElementById('ai-input');
+            const chat = document.getElementById('chat-container');
+            const question = input.value.trim();
+            if (!question) return;
+
+            input.value = "";
+            chat.innerHTML += `<div class="bg-gray-100 p-4 rounded-2xl text-gray-800 self-end max-w-[85%] mr-auto"> أنت: ${question}</div>`;
+            const loadingId = 'loading-' + Date.now();
+            chat.innerHTML += `<div id="${loadingId}" class="bg-purple-50 p-4 rounded-2xl text-purple-800 italic loading-dots w-fit">جاري التفكير</div>`;
+            chat.scrollTop = chat.scrollHeight;
+
+            const systemPrompt = `أنت مساعد تعليمي ذكي في منصة المعلم وليد. الطالب في ${state.student.grade}. أجب بوضوح وبأسلوب تعليمي مشجع.`;
+            
+            try {
+                const response = await callGemini(question, systemPrompt);
+                document.getElementById(loadingId).remove();
+                chat.innerHTML += `<div class="bg-white border border-purple-100 p-4 rounded-2xl text-gray-900 shadow-sm">${response.replace(/\n/g, '<br>')}</div>`;
+            } catch (err) {
+                document.getElementById(loadingId).innerHTML = `<span class="text-red-500">${err.message}</span>`;
+            }
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function renderCodeScreen() {
+            main.innerHTML = `
+                <div class="fade-in flex flex-col h-full">
+                    <button onclick="renderHome()" class="self-start p-2 text-gray-400 mb-4 hover:text-gray-600"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg></button>
+                    <div class="text-center mb-8"><h2 class="text-xl font-bold text-gray-900">كود التفعيل</h2><p class="text-sm text-gray-500 mt-1">أدخل الكود لمشاهدة الدروس</p></div>
+                    <input type="text" id="access-code" placeholder="أدخل الكود هنا..." class="w-full p-5 bg-gray-50 border-2 border-gray-100 rounded-2xl text-center font-mono text-xl focus:border-blue-500 outline-none uppercase mb-4 transition-all shadow-inner">
+                    <button onclick="verifyCode()" class="w-full btn-primary text-white font-bold py-4 rounded-2xl shadow-lg mb-4">تفعيل المحتوى</button>
+                    <button onclick="contactForCode()" class="w-full p-4 text-blue-600 font-medium border border-blue-100 rounded-2xl hover:bg-blue-50 transition-colors">طلب الكود من أ. وليد</button>
+                </div>
+            `;
+        }
+
+        function verifyCode() {
+            const code = document.getElementById('access-code').value.trim().toUpperCase();
+            if (CONFIG.VALID_CODES.includes(code)) {
+                main.innerHTML = `<div class="fade-in flex flex-col items-center justify-center h-full text-center space-y-6"><div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center shadow-inner animate-pulse"><svg class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg></div><h2 class="text-2xl font-bold text-gray-900">تم تفعيل الكود بنجاح!</h2><button onclick="window.open('${CONFIG.TELEGRAM_LINK}', '_blank')" class="w-full btn-primary text-white font-bold py-4 rounded-2xl shadow-lg">فتح الدروس الآن</button></div>`;
+            } else alert("الكود الذي أدخلته غير صحيح");
+        }
+
+        function contactForCode() {
+            const msg = `أهلاً أ. وليد، أنا الطالب (${state.student.name}) من (${state.student.grade}). أرغب في الحصول على كود تفعيل الدروس.`;
+            window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function handleFollowUp() {
+            const msg = `أستاذ وليد، أنا الطالب (${state.student.name}). أود التواصل معك للمتابعة.`;
+            window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
